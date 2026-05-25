@@ -1,10 +1,22 @@
-import dotenv from "dotenv";
-import { z } from "zod";
+import app from "./app.js";
+import AppDataSource from "./data-source.js";
+import env from "./env.js";
 
-dotenv.config();
+async function bootstrap() {
+  try {
+    await AppDataSource.initialize();
 
-const envSchema = z.object({
-  PORT: z.number(),
-});
+    app.listen(env.PORT, () => {
+      console.log(`http://${env.HOST}:${env.PORT}`);
+    });
+  } catch (e: any) {
+    if (e instanceof AggregateError) {
+      e.errors.forEach((err, index) => {
+        console.error(`Error ${index + 1}:`, err.message);
+      });
+    }
+    console.log(e.message);
+  }
+}
 
-const env = envSchema.parse(process.env);
+bootstrap();
